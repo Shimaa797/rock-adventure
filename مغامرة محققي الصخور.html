@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة محققي الصخور - تجوية وتعرية الصخور</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم العصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط كاهينا أو خط عربى حديث ومريح -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(14, 165, 233, 0.7); }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between min-h-screen">
+
+    <!-- رأس الصفحة / ترويسة اللعبة -->
+    <header class="bg-gradient-to-r from-teal-600 to-sky-600 text-white shadow-lg py-4 px-6 rounded-b-3xl">
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <span class="bg-amber-400 text-amber-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">الصف الرابع الابتدائي - العلوم</span>
+                <h1 class="text-2xl md:text-3xl font-black mt-1">🌍 مغامرة محققي الصخور: التجوية والتعرية</h1>
+                <p class="text-xs text-sky-100 mt-1">إعداد الطالبة: شيماء سيد عبد الفتاح (تكنولوجيا التعليم - مجموعة ب)</p>
+            </div>
+            <!-- لوحة المؤشرات العلوية -->
+            <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/20">
+                <div class="text-center px-3 border-l border-white/20">
+                    <span class="block text-xs text-sky-200">النقاط</span>
+                    <span id="score-display" class="text-xl font-black text-amber-300">0</span>
+                </div>
+                <div class="text-center px-3">
+                    <span class="block text-xs text-sky-200">المستوى</span>
+                    <span id="level-display" class="text-xl font-black text-emerald-300">1 / 4</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للعبة -->
+    <main class="max-w-3xl w-full mx-auto p-4 md:p-6 my-auto">
+        
+        <!-- شاشة الترحيب والتهيئة (البداية) -->
+        <div id="welcome-screen" class="bg-white rounded-3xl shadow-xl p-6 md:p-10 text-center slide-in border border-sky-100">
+            <div class="w-24 h-24 bg-sky-100 rounded-full flex items-center justify-center mx-auto mb-6 text-5xl pulse-glow">
+                🕵️‍♂️
+            </div>
+            <h2 class="text-2xl md:text-3xl font-black text-slate-800 mb-3">مرحباً بك يا محقق الصخور الصغير!</h2>
+            <p class="text-slate-600 mb-6 leading-relaxed max-w-lg mx-auto">
+                هل تتغير معالم الجبال والأرض بمرور الزمن؟ استعد لخوض 4 تحديات ممتعة، واجمع النقاط، واحصل على الشارات الجيولوجية لتصبح حامي كوكب الأرض!
+            </p>
+            <button onclick="startGame()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition transform hover:scale-105 active:scale-95 text-lg">
+                🚀 ابدأ المغامرة الآن
+            </button>
+        </div>
+
+        <!-- حاوية المستويات (تتغير ديناميكياً) -->
+        <div id="game-container" class="hidden bg-white rounded-3xl shadow-xl p-6 md:p-8 slide-in border border-sky-100">
+            <!-- سيتم حقن تفاصيل المستوى هنا عبر الجافاسكريبت -->
+        </div>
+
+        <!-- شاشة الفوز والتتويج النهائية -->
+        <div id="victory-screen" class="hidden bg-white rounded-3xl shadow-xl p-6 md:p-10 text-center slide-in border border-amber-200">
+            <div class="text-6xl mb-4 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-black text-teal-700 mb-2">تهانينا! لقد أتممت المهمة بنجاح</h2>
+            <p class="text-slate-600 mb-6">لقد استحققت لقب <span class="font-bold text-amber-600">"حامي كوكب الأرض"</span> وتجاوزت كافة التحديات بجدارة.</p>
+            
+            <div class="bg-sky-50 rounded-2xl p-4 mb-6 max-w-md mx-auto border border-sky-100">
+                <h3 class="font-bold text-sky-900 mb-2">🎖️ الشارات المكتسبة في سجلك:</h3>
+                <div id="earned-badges-list" class="flex flex-wrap justify-center gap-2">
+                    <!-- الشارات تظهر هنا -->
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="bg-gradient-to-r from-sky-500 to-teal-600 text-white font-bold px-6 py-3 rounded-xl shadow transition transform hover:scale-105">
+                🔄 إعادة المغامرة من جديد
+            </button>
+        </div>
+
+    </main>
+
+    <!-- صندوق الرسائل التفاعلي (بديل الـ alert) -->
+    <div id="message-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl slide-in border-2 border-teal-500">
+            <div id="modal-icon" class="text-4xl mb-3">🌟</div>
+            <h3 id="modal-title" class="text-xl font-black text-slate-800 mb-2">أحسنت!</h3>
+            <p id="modal-text" class="text-slate-600 mb-6 text-sm">إجابتك صحيحة وحصلت على النقاط.</p>
+            <button onclick="closeModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow transition">
+                متابعة التحدي ⏭️
+            </button>
+        </div>
+    </div>
+
+    <!-- تذيل الصفحة / لوحة الصدارة المصغرة -->
+    <footer class="bg-white/80 backdrop-blur border-t border-sky-100 py-4 px-6 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>جميع الحقوق محفوظة © تطبيقات طرق واستراتيجيات التدريس - د. مها</p>
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>لوحة الصدارة الفصلية: متصل ومستعد للتحدي</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- سكربت اللعبة وتوليد الأصوات عبر Web Audio API والمستويات -->
+    <script>
+        // إعداد نظام الأصوات التفاعلية عبر Web Audio API (بدون ملفات خارجية)
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // تشغيل صوت نجاح / إجابة صحيحة
+        function playSuccessSound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now); // نغمة A4
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.15); // انتقال سريع لـ A5
+                
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } catch (e) {
+                console.log("Audio not supported or blocked");
+            }
+        }
+
+        // تشغيل صوت خطأ / تنبيه
+        function playErrorSound() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(150, now + 0.15);
+                
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } catch (e) {}
+        }
+
+        // تشغيل نغمة فوز نهائية تفاعلية
+        function playVictorySound() {
+            try {
+                initAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // نغمة متسلسلة C E G C
+                notes.forEach((freq, index) => {
+                    const now = audioCtx.currentTime + (index * 0.15);
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                });
+            } catch (e) {}
+        }
+
+        // حالة اللعبة
+        let gameState = {
+            score: 0,
+            level: 1,
+            badges: []
+        };
+
+        const levelsData = [
+            // المستوى 1
+            {
+                level: 1,
+                title: "المستوى 1: المبتدئ - مفهوم التجوية والتعرية",
+                badgeName: "شارة الباحث الجيولوجي (Geology Explorer)",
+                badgeIcon: "🔍",
+                points: 10,
+                type: "mcq",
+                question: "ما هو التعرّيف الصحيح لعملية «التجوية» في الصخور؟",
+                options: [
+                    { text: "نقل فتات الصخور لمسافات بعيدة بواسطة الرياح والماء.", correct: false },
+                    { text: "تفتيت وتحلل الصخور إلى قطع أصغر حجماً دون نقلها من مكانها.", correct: true },
+                    { text: "انصهار الصخور وتحولها إلى صهارة بركانية تحت الأرض.", correct: false }
+                ]
+            },
+            // المستوى 2
+            {
+                level: 2,
+                title: "المستوى 2: الملاحظ - تصنيف أنواع التجوية",
+                badgeName: "شارة محقق الصخور (Rock Detective)",
+                badgeIcon: "🕵️‍♀️",
+                points: 20,
+                type: "classify",
+                question: "صنف العامل التالي: (تأثير تفاعل الماء والأكسجين ليغير من تركيب الصخر الكيميائي)",
+                options: [
+                    { text: "تجوية كيميائية", correct: true },
+                    { text: "تجوية ميكانيكية", correct: false },
+                    { text: "عامل نقل (تعرية)", correct: false }
+                ]
+            },
+            // المستوى 3
+            {
+                level: 3,
+                title: "المستوى 3: المبتكر - تحدي التجربة العملية",
+                badgeName: "شارة خبير التضاريس (Landforms Expert)",
+                badgeIcon: "⛰️",
+                points: 30,
+                type: "experiment",
+                question: "عند محاكاة أثر سقوط الأمطار الغزيرة بالقطارة على كومة رملية، ماذا تلاحظ في التجربة؟",
+                options: [
+                    { text: "تظل الكومة الرملية ثابتة تماماً دون أي تغيير.", correct: false },
+                    { text: "تتكون ممرات مائية وينجرف الفتات بأسفل المنحدر (محاكاة التعرية).", correct: true },
+                    { text: "تتحول الرمال إلى صخور صلبة فوراً.", correct: false }
+                ]
+            },
+            // المستوى 4
+            {
+                level: 4,
+                title: "المستوى 4: الخبير - المسابقة الرقمية النهائية",
+                badgeName: "شارة حامي كوكب الأرض (Earth Hero Badge)",
+                badgeIcon: "🛡️",
+                points: 50,
+                type: "final",
+                question: "أي مما يلي يُعد من عوامل نقل فتات الصخور والأتربة (التعرية) من مكان لآخر؟",
+                options: [
+                    { text: "حركة الرياح الشديدة ومياه السيول والجاذبية.", correct: true },
+                    { text: "بقاء الصخور ساكنة في قمم الجبال بلا حركة.", correct: false },
+                    { text: "تجمد الماء داخل الشقوق فقط.", correct: false }
+                ]
+            }
+        ];
+
+        function startGame() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            loadLevel();
+        }
+
+        function loadLevel() {
+            const currentData = levelsData[gameState.level - 1];
+            document.getElementById('level-display').innerText = `${gameState.level} / 4`;
+            document.getElementById('score-display').innerText = gameState.score;
+
+            const container = document.getElementById('game-container');
+            
+            let htmlContent = `
+                <div class="mb-4">
+                    <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">${currentData.title}</span>
+                    <h3 class="text-xl font-bold text-slate-800 mt-3 mb-2">${currentData.question}</h3>
+                    <p class="text-xs text-slate-500 mb-6">🎯 الجائزة عند الإجابة: <span class="text-amber-600 font-bold">+${currentData.points} نقطة</span> + <span class="text-teal-600 font-bold">${currentData.badgeName}</span></p>
+                </div>
+                <div class="space-y-3">
+            `;
+
+            currentData.options.forEach((opt, idx) => {
+                htmlContent += `
+                    <button onclick="checkAnswer(${opt.correct}, ${currentData.points}, '${currentData.badgeName}', '${currentData.badgeIcon}')" 
+                        class="w-full text-right p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 font-semibold text-slate-700 transition transform hover:translate-x-1 flex items-center justify-between">
+                        <span>${opt.text}</span>
+                        <span class="w-6 h-6 rounded-full bg-white border border-sky-300 flex items-center justify-center text-xs font-bold text-sky-600">${idx + 1}</span>
+                    </button>
+                `;
+            });
+
+            htmlContent += `</div>`;
+            container.innerHTML = htmlContent;
+        }
+
+        let pendingNext = false;
+
+        function checkAnswer(isCorrect, points, badgeName, badgeIcon) {
+            if (isCorrect) {
+                playSuccessSound();
+                gameState.score += points;
+                if (!gameState.badges.some(b => b.name === badgeName)) {
+                    gameState.badges.push({ name: badgeName, icon: badgeIcon });
+                }
+                document.getElementById('score-display').innerText = gameState.score;
+                showModal("رائع جداً!", `إجابة صحيحة! لقد ربحت ${points} نقطة وحصلت على ${badgeName}.`, "🎉", true);
+            } else {
+                playErrorSound();
+                showModal("حاول مرة أخرى!", "إجابة غير دقيقة، ركز في مفاهيم التجوية والتعرية.", "💡", false);
+            }
+        }
+
+        function showModal(title, text, icon, success) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-text').innerText = text;
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('message-modal').classList.remove('hidden');
+            pendingNext = success;
+        }
+
+        function closeModal() {
+            document.getElementById('message-modal').classList.add('hidden');
+            if (pendingNext) {
+                if (gameState.level < 4) {
+                    gameState.level++;
+                    loadLevel();
+                } else {
+                    showVictoryScreen();
+                }
+            }
+        }
+
+        function showVictoryScreen() {
+            playVictorySound();
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('victory-screen').classList.remove('hidden');
+            
+            const badgesList = document.getElementById('earned-badges-list');
+            badgesList.innerHTML = '';
+            gameState.badges.forEach(badge => {
+                badgesList.innerHTML += `
+                    <div class="bg-white p-3 rounded-2xl shadow-sm border border-sky-200 flex items-center gap-2 text-sm font-bold text-slate-700">
+                        <span class="text-xl">${badge.icon}</span>
+                        <span>${badge.name}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function resetGame() {
+            gameState = { score: 0, level: 1, badges: [] };
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
